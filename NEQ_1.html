@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Narrative Elements Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f3e9;
+        }
+        .question-box {
+            background-color: #ffffff;
+        }
+        .correct-rationale {
+            background-color: #d4edda;
+        }
+        .incorrect-rationale {
+            background-color: #f8d7da;
+        }
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 md:p-12">
+
+    <!-- Chosen Palette: Warm Neutrals with Subtle Accents -->
+    <!-- Application Structure Plan: The SPA is a linear, single-page quiz with a question-by-question navigation. The user progresses through the questions using 'Next' and 'Previous' buttons. A dropdown hint is available for each question. This structure was chosen to focus the user on one question at a time and to allow for hint access without revealing the rationale immediately. A final 'Submit' button on the last question leads to a single results page. -->
+    <!-- Visualization & Content Choices: The content is a simple multiple-choice quiz. The presentation method is a series of questions displayed one at a time, with radio buttons for answer options. Interactions include 'Next' and 'Previous' buttons for navigation and a toggle for a hidden hint. This approach is straightforward and directly supports the goal of testing knowledge without unnecessary complexity. No complex visualizations are needed as the content is text-based. No SVG or Mermaid JS is used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-xl p-6 sm:p-10">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl sm:text-5xl font-bold text-gray-800 leading-tight">Narrative Elements Quiz</h1>
+            <p class="mt-2 text-xl text-gray-600">Choose the best answer for each question.</p>
+        </header>
+
+        <main>
+            <div id="quiz-container">
+                <!-- Question content will be dynamically inserted here -->
+            </div>
+            <div id="hint-container" class="mt-4 hidden">
+                <p class="text-sm text-gray-500 italic p-3 bg-gray-50 rounded-lg border border-gray-200" id="hint-text"></p>
+            </div>
+            <div id="inline-feedback-container" class="mt-4 hidden">
+                <!-- Instant feedback for the selected answer -->
+            </div>
+        </main>
+
+        <div class="mt-8 flex justify-between">
+            <button id="prev-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
+                Previous
+            </button>
+            <button id="hint-btn" class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2">
+                Show Hint
+            </button>
+            <button id="next-btn" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 shadow-md hidden">
+                Next
+            </button>
+            <button id="submit-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 shadow-md hidden">
+                Submit Quiz
+            </button>
+        </div>
+
+        <div id="results-container" class="mt-8 pt-8 border-t-2 border-gray-200 hidden">
+            <h2 class="text-3xl font-bold text-gray-800 text-center mb-6">Quiz Results</h2>
+            <div id="score" class="text-2xl font-semibold text-center mb-6"></div>
+            <div id="feedback-container">
+                <!-- Feedback and rationales will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Custom Message Box -->
+        <div id="message-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
+            <div class="message-box">
+                <h3 class="text-xl font-bold mb-4">Heads up!</h3>
+                <p id="message-text" class="mb-4">Please select an answer before continuing.</p>
+                <button id="close-modal" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawQuizData = {"Rn":[{"wua":0,"question":"What is the primary role of a main character in a story?","hint":"Think about whose journey the story follows and who changes the most.","kF":[{"text":"To provide a brief introduction to the setting.","wt":false,"mlb":"While a character's presence can help establish the setting, this is a secondary function, not their primary role."},{"text":"To serve as a sidekick and support the protagonist.","wt":false,"mlb":"This describes the role of a supporting character, who helps the main character, but is not the central figure."},{"text":"To drive the plot forward and undergo significant change or growth.","wt":true,"mlb":"The main character's decisions, actions, and personal development are the core of the story's progression."},{"text":"To narrate the story from an outside perspective.","wt":false,"mlb":"A narrator tells the story, but they are not always the main character; sometimes they are just an observer."}]},{"wua":0,"question":"Which of the following best describes the purpose of a story's setting?","hint":"Consider how the 'where' and 'when' of a story can influence the reader's feelings.","kF":[{"text":"To introduce the main conflict between characters.","wt":false,"mlb":"Conflict arises from the characters' goals and actions, although the setting can certainly influence it."},{"text":"To create a specific mood or atmosphere and provide context for the events.","wt":true,"mlb":"The setting establishes the overall feeling (e.g., creepy, joyful) and provides the time and place for the story's events."},{"text":"To explain the moral or lesson of the story.","wt":false,"mlb":"The theme, or moral, is revealed through the plot and characters' experiences, not just the location."},{"text":"To detail the history of a fictional world.","wt":false,"mlb":"This is an aspect of world-building that contributes to the setting, but the setting's main role is to ground the immediate story."}]},{"wua":0,"question":"Why is conflict essential to a story?","hint":"Without a problem to overcome, there wouldn't be much of a story to tell.","kF":[{"text":"It makes the story longer.","wt":false,"mlb":"While conflict adds pages, its purpose is to create an engaging plot, not just to add length."},{"text":"It provides tension and creates a challenge for the characters to overcome.","wt":true,"mlb":"The struggle to overcome obstacles is what holds the reader's interest and reveals a character's strengths and weaknesses."},{"text":"It allows for the introduction of new characters.","wt":false,"mlb":"New characters can be introduced in many ways; conflict is not the only reason they appear."},{"text":"It helps the reader understand the theme of the story from the very beginning.","wt":false,"mlb":"The theme usually becomes clear as the characters deal with the conflict and its aftermath, not right at the start."}]},{"wua":0,"question":"What typically happens during the resolution of a story?","hint":"This is the part of the story that wraps things up after the most exciting part is over.","kF":[{"text":"A new conflict is introduced to set up a sequel.","wt":false,"mlb":"This might happen after the resolution in an epilogue, but it is not part of the resolution of the main conflict itself."},{"text":"The main character is defeated by the antagonist.","wt":false,"mlb":"This would be the outcome of the story's climax, which happens before the resolution."},{"text":"A conclusion to the central conflict is revealed, and the story’s unanswered questions are cleared up.","wt":true,"mlb":"The resolution provides a sense of closure by showing the consequences of the climax and ending the central conflict."},{"text":"The story shifts to a different time period.","wt":false,"mlb":"A time jump might occur in an epilogue, but the resolution's job is to conclude the current storyline."}]},{"wua":0,"question":"What is a story's theme?","hint":"This is the underlying idea or message that the author wants to convey.","kF":[{"text":"The main character's most important possession.","wt":false,"mlb":"An important object is usually a symbol or plot device that can relate to the theme, but it is not the theme itself."},{"text":"A specific event that happens in the story.","wt":false,"mlb":"A single event is a plot point, which is one piece of the larger story used to explore the theme."},{"text":"The underlying message, central idea, or universal truth explored in the narrative.","wt":true,"mlb":"The theme is the abstract concept (like 'love conquers all') that the story is built around."},{"text":"The final scene of the story.","wt":false,"mlb":"The final scene should reinforce the theme, but the theme is the idea woven throughout the entire story."}]},{"wua":0,"question":"What does an author's 'writing style' refer to?","hint":"Think about what makes one author's writing feel different from another's, even if they write about similar topics.","kF":[{"text":"The font and typography used in the book.","wt":false,"mlb":"These are design choices made by the publisher, not the author's personal way of writing."},{"text":"The author's unique voice, sentence structure, and choice of words.","wt":true,"mlb":"Style is the combination of word choice (diction), sentence arrangement (syntax), and overall tone that makes an author's work recognizable."},{"text":"The type of paper the book is printed on.","wt":false,"mlb":"The physical material of a book is part of its production, not the author's artistic expression."},{"text":"The illustrations included in the story.","wt":false,"mlb":"Illustrations are a separate art form that complements the text, but they are not part of the author's writing style."}]},{"wua":0,"question":"How do illustrations most effectively contribute to a story?","hint":"A picture is worth a thousand words, especially when it works together with the text.","kF":[{"text":"They serve as a replacement for the text.","wt":false,"mlb":"Except for wordless picture books, illustrations are meant to enhance the text, not replace it."},{"text":"They help the reader visualize the characters, settings, and key moments described in the text.","wt":true,"mlb":"Illustrations provide a visual anchor, making the story's world and events more concrete and immersive for the reader."},{"text":"They make the book heavier and more substantial.","wt":false,"mlb":"This is a physical consequence, not the artistic or narrative purpose of including illustrations."},{"text":"They are used primarily to fill blank pages.","wt":false,"mlb":"In well-designed books, illustrations are thoughtfully placed to add meaning, not just to take up space."}]}],"Vl":0};
+
+        const quizData = rawQuizData.Rn.map(q => ({
+            question: q.question,
+            hint: q.hint,
+            answerOptions: q.kF.map(o => ({
+                text: o.text,
+                isCorrect: o.wt,
+                rationale: o.mlb
+            }))
+        }));
+
+        let currentQuestionIndex = 0;
+        // This new object will store the history of attempts for each question.
+        const questionAttempts = {};
+
+        const quizContainer = document.getElementById('quiz-container');
+        const hintContainer = document.getElementById('hint-container');
+        const hintText = document.getElementById('hint-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const inlineFeedbackContainer = document.getElementById('inline-feedback-container');
+        const messageModal = document.getElementById('message-modal');
+        const messageText = document.getElementById('message-text');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        const showMessage = (text) => {
+            messageText.textContent = text;
+            messageModal.classList.remove('hidden');
+        };
+
+        const hideMessage = () => {
+            messageModal.classList.add('hidden');
+        };
+
+        const renderQuestion = () => {
+            quizContainer.innerHTML = '';
+            hintContainer.classList.add('hidden');
+            inlineFeedbackContainer.innerHTML = '';
+            nextBtn.textContent = 'Next';
+            
+            if (currentQuestionIndex < 0 || currentQuestionIndex >= quizData.length) return;
+
+            const question = quizData[currentQuestionIndex];
+            const questionElement = document.createElement('div');
+            questionElement.classList.add('question-box', 'p-6', 'rounded-lg', 'shadow-sm', 'mb-6');
+
+            // Find the last selected option from the attempts history to pre-check the radio button
+            const lastAttempt = questionAttempts[currentQuestionIndex] ? questionAttempts[currentQuestionIndex].slice(-1)[0] : null;
+            const lastSelectedOptionIndex = lastAttempt ? lastAttempt.selectedOptionIndex : null;
+
+            questionElement.innerHTML = `
+                <p class="text-lg font-semibold text-gray-800 mb-4">
+                    ${currentQuestionIndex + 1}. ${question.question}
+                </p>
+                <div class="space-y-3">
+                    ${question.answerOptions.map((option, optionIndex) => `
+                        <label class="flex items-center cursor-pointer p-3 rounded-md transition-colors duration-200 hover:bg-gray-100">
+                            <input type="radio" name="question-${currentQuestionIndex}" value="${optionIndex}" class="form-radio text-gray-800 h-4 w-4" ${lastSelectedOptionIndex === optionIndex ? 'checked' : ''}>
+                            <span class="ml-3 text-gray-700">${option.text}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            quizContainer.appendChild(questionElement);
+            hintText.textContent = question.hint;
+
+            // Update button visibility
+            prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.toggle('hidden', currentQuestionIndex !== quizData.length - 1);
+            
+            // Re-enable radio buttons for the current question
+            document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`).forEach(r => r.disabled = false);
+
+            // If an answer was already selected, show feedback and the next button
+            if (lastAttempt) {
+                showInlineFeedback(lastAttempt.selectedOptionIndex, false);
+                const isCorrect = lastAttempt.isCorrect;
+                nextBtn.classList.remove('hidden');
+                document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`).forEach(r => r.disabled = true);
+                if (!isCorrect) {
+                    nextBtn.textContent = 'Retry';
+                } else {
+                    nextBtn.textContent = 'Continue';
+                }
+            }
+
+            // Enable next button on radio change
+            document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`).forEach(radio => {
+                radio.addEventListener('change', () => {
+                    nextBtn.classList.remove('hidden');
+                    nextBtn.textContent = 'Next';
+                });
+            });
+        };
+
+        const showInlineFeedback = (selectedOptionIndex, isFirstAttempt) => {
+            const question = quizData[currentQuestionIndex];
+            const isCorrect = question.answerOptions[selectedOptionIndex].isCorrect;
+            let feedbackText = '';
+            let feedbackClass = '';
+
+            if (isCorrect) {
+                feedbackText = `
+                    <p class="font-bold text-gray-800 mb-2">Correct!</p>
+                    <p class="text-gray-700">${question.answerOptions[selectedOptionIndex].rationale}</p>
+                `;
+                feedbackClass = 'correct-rationale';
+            } else {
+                feedbackText = `
+                    <p class="font-bold text-gray-800 mb-2">Incorrect.</p>
+                    <p class="text-gray-700">${question.hint}</p>
+                `;
+                feedbackClass = 'incorrect-rationale';
+            }
+
+            inlineFeedbackContainer.innerHTML = `
+                <div class="p-4 rounded-lg shadow-sm ${feedbackClass}">
+                    ${feedbackText}
+                </div>
+            `;
+            inlineFeedbackContainer.classList.remove('hidden');
+        };
+
+        const showResults = () => {
+            let score = 0;
+            resultsContainer.classList.remove('hidden');
+            feedbackContainer.innerHTML = '';
+
+            quizData.forEach((question, index) => {
+                // Determine if the question was answered correctly on any attempt
+                const wasAnsweredCorrectly = questionAttempts[index]?.some(attempt => attempt.isCorrect) || false;
+                if (wasAnsweredCorrectly) {
+                    score++;
+                }
+
+                const feedbackElement = document.createElement('div');
+                feedbackElement.classList.add('p-6', 'rounded-lg', 'shadow-sm', 'mb-4');
+                feedbackElement.classList.add(wasAnsweredCorrectly ? 'correct-rationale' : 'incorrect-rationale');
+
+                let attemptsHTML = '<ul class="list-disc ml-4 mt-2">';
+                if (questionAttempts[index]) {
+                    questionAttempts[index].forEach((attempt, attemptIndex) => {
+                        const attemptResult = attempt.isCorrect ? 'Correct' : 'Incorrect';
+                        const attemptText = question.answerOptions[attempt.selectedOptionIndex].text;
+                        attemptsHTML += `<li class="text-gray-700">Attempt ${attemptIndex + 1}: You chose "${attemptText}" - <span class="font-semibold">${attemptResult}</span></li>`;
+                    });
+                } else {
+                    attemptsHTML += `<li class="text-gray-700">No attempts were made on this question.</li>`;
+                }
+                attemptsHTML += '</ul>';
+
+                feedbackElement.innerHTML = `
+                    <p class="font-bold text-gray-800 mb-2">
+                        ${index + 1}. ${question.question} - ${wasAnsweredCorrectly ? 'Correctly Answered' : 'Not Answered Correctly'}
+                    </p>
+                    ${attemptsHTML}
+                    <p class="text-gray-700 mt-4 font-semibold">Rationale:</p>
+                    <p class="text-gray-700">${question.answerOptions.find(opt => opt.isCorrect).rationale}</p>
+                `;
+                feedbackContainer.appendChild(feedbackElement);
+            });
+
+            scoreElement.textContent = `You scored ${score} out of ${quizData.length}`;
+        };
+
+        nextBtn.addEventListener('click', () => {
+            if (nextBtn.textContent === 'Continue') {
+                currentQuestionIndex++;
+                renderQuestion();
+                return;
+            }
+
+            if (nextBtn.textContent === 'Retry') {
+                inlineFeedbackContainer.classList.add('hidden');
+                nextBtn.textContent = 'Next';
+                document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`).forEach(r => r.disabled = false);
+                return;
+            }
+
+            const selectedOption = document.querySelector(`input[name="question-${currentQuestionIndex}"]:checked`);
+            if (!selectedOption) {
+                showMessage('Please select an answer before continuing.');
+                return;
+            }
+
+            const selectedOptionIndex = parseInt(selectedOption.value);
+            const isCorrect = quizData[currentQuestionIndex].answerOptions[selectedOptionIndex].isCorrect;
+
+            // Record the attempt
+            if (!questionAttempts[currentQuestionIndex]) {
+                questionAttempts[currentQuestionIndex] = [];
+            }
+            questionAttempts[currentQuestionIndex].push({
+                selectedOptionIndex: selectedOptionIndex,
+                isCorrect: isCorrect
+            });
+
+            showInlineFeedback(selectedOptionIndex);
+            document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`).forEach(r => r.disabled = true);
+            
+            if (isCorrect) {
+                nextBtn.textContent = 'Continue';
+            } else {
+                nextBtn.textContent = 'Retry';
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            currentQuestionIndex--;
+            renderQuestion();
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const selectedOption = document.querySelector(`input[name="question-${currentQuestionIndex}"]:checked`);
+            if (!selectedOption) {
+                showMessage('Please select an answer before submitting.');
+                return;
+            }
+            // Record the final attempt before submitting
+            const selectedOptionIndex = parseInt(selectedOption.value);
+            const isCorrect = quizData[currentQuestionIndex].answerOptions[selectedOptionIndex].isCorrect;
+            if (!questionAttempts[currentQuestionIndex]) {
+                questionAttempts[currentQuestionIndex] = [];
+            }
+            questionAttempts[currentQuestionIndex].push({
+                selectedOptionIndex: selectedOptionIndex,
+                isCorrect: isCorrect
+            });
+
+            showResults();
+        });
+
+        hintBtn.addEventListener('click', () => {
+            hintContainer.classList.toggle('hidden');
+        });
+
+        closeModalBtn.addEventListener('click', hideMessage);
+
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
